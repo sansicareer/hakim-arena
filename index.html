@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAK?M ARENA</title>
+<style>
+:root{--bg:#08111f;--panel:#112137;--line:#29425f;--text:#f4f8ff;--muted:#9db0c8;--green:#31d58a;--gold:#ffcf66}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17375a 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}
+.wrap{max-width:1100px;margin:auto;padding:22px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:950;font-size:1.5rem}.brand span{color:var(--green)}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:18px 0 8px}
+p,.muted,small{color:var(--muted)}button{border:0;border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer;background:var(--green);color:#07170f}
+button.alt{background:#233a56;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45}
+input{background:#091525;border:1px solid var(--line);border-radius:11px;color:white;padding:12px;min-width:0}
+.pill{border:1px solid #27684f;background:#102c26;color:#8df0bd;border-radius:99px;padding:5px 10px;font-size:.8rem}
+.stats,.games,.cols{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,1fr);margin:20px 0}.games{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr 1fr}
+.card{background:linear-gradient(145deg,var(--panel),#0e1a2b);border:1px solid var(--line);border-radius:17px;padding:17px}.stat strong{display:block;font-size:2rem}.stat small{font-size:.85rem}
+.game{display:flex;gap:13px}.emoji{font-size:2rem;background:#1c3450;border-radius:13px;padding:10px;height:max-content}.game h3{margin:0}.game p{margin:4px 0 12px}.hidden{display:none!important}
+input.wide{width:min(100%,330px)}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}.choices button{background:#203854;color:white;text-align:left;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.notice{border-left:3px solid var(--gold);background:#251f12;padding:10px 12px;border-radius:8px;color:#f3dfb2;font-size:.88rem}
+#admin{margin-top:18px}.mutedline{color:var(--muted);font-size:.82rem;margin-top:28px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.games,.cols,.choices{grid-template-columns:1fr}.wrap{padding:15px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">⚽ HAK<span>?M</span> ARENA</div><div class="row"><span class="pill" id="presence">● Bağlantı bekleniyor</span><button class="alt hidden" id="logout">Çıkış</button></div></header>
+<section><h1>Futbol zekânı<br><span style="color:var(--green)">sahaya çıkar.</span></h1><p>Kullanıcı adınla katıl, arkadaşlarınla yarış ve liderlik tablosuna yüksel.</p>
+<div class="row" id="login"><input class="wide" id="username" maxlength="18" placeholder="Kullanıcı adı (3–18 karakter)"><button id="loginBtn">Oyuna gir →</button></div><p id="welcome" class="hidden"></p></section>
+<section class="stats">
+<div class="card stat"><strong id="visitors">—</strong><small>Toplam ziyaretçi</small></div>
+<div class="card stat"><strong id="online">—</strong><small>Şu an çevrimiçi</small></div>
+<div class="card stat"><strong id="playing">—</strong><small>Oyun oynayan</small></div>
+<div class="card stat"><strong id="today">—</strong><small>Bugünkü ziyaret</small></div>
+</section>
+<p class="notice" id="connectionNote">Canlı sayaçlar için Supabase ayarları gerekli. Kurulum tamamlanmadan örnek sayı gösterilmez.</p>
+<h2>Oyunlar</h2><section class="games">
+<article class="card game"><div class="emoji">🧭</div><div><h3>Kariyer Yolculuğu</h3><p>Kulüp kariyerini doğru sıraya diz.</p><button data-game="career">Oyna</button></div></article>
+<article class="card game"><div class="emoji">🕵️</div><div><h3>Gizli İstatistik</h3><p>İpuçlarından futbolcuyu tahmin et.</p><button data-game="stats">Oyna</button></div></article>
+<article class="card game"><div class="emoji">🏆</div><div><h3>Futbol Milyoneri</h3><p>Futbol sorularını cevapla.</p><button data-game="millionaire">Oyna</button></div></article>
+<article class="card game"><div class="emoji">🎭</div><div><h3>Ben Kimim?</h3><p>İpuçlarından gizli futbolcuyu bul.</p><button data-game="who">Oyna</button></div></article>
+</section>
+<section class="cols">
+<div class="card"><h2>🏅 Liderlik tablosu</h2><div id="leaderboard" class="muted">Henüz puan yok.</div></div>
+<div class="card"><h2>🟢 Çevrimiçi oyuncular</h2><div id="players" class="muted">Oyuncu listesi yükleniyor…</div></div>
+</section>
+<section id="gamePanel" class="card hidden"><div class="row"><h2 id="gameTitle">Oyun</h2><button class="alt" id="closeGame">Menüye dön</button></div><div id="gameBody"></div><p id="feedback"></p></section>
+<section id="admin" class="card hidden"><div class="row"><h2>🔐 Yönetici paneli</h2><button class="alt" id="adminClose">Kapat</button></div><div class="stats">
+<div class="card stat"><strong id="aVisitors">—</strong><small>Toplam ziyaretçi</small></div><div class="card stat"><strong id="aOnline">—</strong><small>Çevrimiçi</small></div><div class="card stat"><strong id="aPlaying">—</strong><small>Oynuyor</small></div><div class="card stat"><strong id="aToday">—</strong><small>Bugün</small></div></div>
+<h3>Oyuncular</h3><div style="overflow:auto"><table><thead><tr><th>Kullanıcı</th><th>Durum</th><th>Oyun</th><th>Son görülme</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+<p class="muted">Bu panelin gerçek erişim kontrolü Supabase Auth + yönetici rolüyle sunucu tarafında yapılır. Tarayıcıdaki gizli buton tek başına güvenlik değildir.</p></section>
+<div class="row" style="margin-top:24px"><span class="muted">HAK?M ARENA • Futbolu bilen kazanır.</span><button class="alt" id="adminOpen">Yönetici girişi</button></div>
+<p class="mutedline">Oyuncu takibi yalnızca kullanıcı adı, oyun durumu ve zaman damgalarını gösterir. Gerçek ad, konum veya özel bilgiler toplanmaz.</p>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// 1) Supabase projesi oluşturup Project URL ve anon key değerlerini aşağıya ekle.
+// 2) supabase/schema.sql dosyasını SQL Editor'de çalıştır.
+// 3) Yönetici hesabını Supabase Auth üzerinden oluştur ve profiles.role değerini admin yap.
+const SUPABASE_URL = 'SUPABASE_URL_BURAYA';
+const SUPABASE_ANON_KEY = 'SUPABASE_ANON_KEY_BURAYA';
+const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('BURAYA') && !SUPABASE_ANON_KEY.includes('BURAYA');
+const supabase = configured ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const $=id=>document.getElementById(id); let user=null, profile=null, currentGame=null, heartbeat=null, channel=null;
+const quiz={
+career:{title:'Kariyer Yolculuğu',q:'Cristiano Ronaldo’nun kulüp kariyerindeki doğru sıra hangisi?',a:['Sporting → Manchester United → Real Madrid → Juventus','Real Madrid → Sporting → Juventus → Manchester United','Manchester United → Juventus → Sporting → Real Madrid','Juventus → Real Madrid → Manchester United → Sporting'],c:0,why:'Doğru sıra: Sporting, Manchester United, Real Madrid, Juventus.'},
+stats:{title:'Gizli İstatistik',q:'Mısırlı, Liverpool’da oynayan ve Premier League’de gol krallığı yarışlarında yer alan futbolcu kim?',a:['Sadio Mané','Mohamed Salah','Riyad Mahrez','Son Heung-min'],c:1,why:'Cevap: Mohamed Salah.'},
+millionaire:{title:'Futbol Milyoneri',q:'Bir takım sahada kaleci dâhil kaç oyuncuyla yer alır?',a:['9','10','11','12'],c:2,why:'Cevap: 11 oyuncu.'},
+who:{title:'Ben Kimim?',q:'Arjantinliyim, 2022 Dünya Kupası’nı kazandım ve Barcelona’da uzun yıllar oynadım. Ben kimim?',a:['Ángel Di María','Lionel Messi','Sergio Agüero','Paulo Dybala'],c:1,why:'Cevap: Lionel Messi.'}
+};
+function say(id,msg){$(id).textContent=msg}
+async function refreshStats(){
+ if(!supabase){say('connectionNote','Henüz canlı veritabanı bağlanmadı. Aşağıdaki kurulum dosyalarını kullanarak bağlantıyı tamamla.');return}
+ const {data,error}=await supabase.rpc('public_site_stats');
+ if(error){say('connectionNote','İstatistikler alınamadı. Supabase tablo ve fonksiyon kurulumunu kontrol et.');return}
+ say('visitors',data.total_visitors??0);say('online',data.online_now??0);say('playing',data.playing_now??0);say('today',data.today_visitors??0);
+}
+async function loadLists(){
+ if(!supabase)return;
+ const {data:leaders}=await supabase.from('leaderboard_public').select('username,total_points').order('total_points',{ascending:false}).limit(10);
+ $('leaderboard').innerHTML=leaders?.length?leaders.map((x,i)=>`<p>${i+1}. <b>${esc(x.username)}</b> — ${x.total_points} puan</p>`).join(''):'Henüz puan yok.';
+ const {data:online}=await supabase.from('online_players_public').select('username,current_game,last_seen').limit(30);
+ $('players').innerHTML=online?.length?online.map(x=>`<p>🟢 <b>${esc(x.username)}</b> ${x.current_game?'— '+esc(x.current_game):'— Menüde'}</p>`).join(''):'Şu anda çevrimiçi oyuncu yok.';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function setPresence(game=null){
+ if(!supabase||!user)return;
+ await supabase.from('presence').upsert({user_id:user.id,username:profile.username,current_game:game,last_seen:new Date().toISOString()},{onConflict:'user_id'});
+}
+async function signIn(){
+ if(!supabase){alert('Canlı giriş henüz kurulmadı. Önce SETUP.md dosyasındaki Supabase adımlarını tamamla.');return}
+ const username=$('username').value.trim();
+ if(!/^[A-Za-z0-9_]{3,18}$/.test(username)){alert('3–18 karakter kullan. Harf, rakam ve _ kullanabilirsin.');return}
+ // Kullanıcı adıyla giriş için güvenli, anonim Supabase oturumu; ad profili sunucu fonksiyonuyla kaydedilir.
+ const {data,error}=await supabase.auth.signInAnonymously();
+ if(error){alert('Giriş yapılamadı: '+error.message);return}
+ user=data.user;
+ const {data:p,error:pe}=await supabase.rpc('claim_username',{wanted_username:username});
+ if(pe){await supabase.auth.signOut();user=null;alert('Bu kullanıcı adı alınmış olabilir. Başka bir ad dene.');return}
+ profile=p; $('login').classList.add('hidden');$('welcome').classList.remove('hidden');say('welcome','Hoş geldin, '+profile.username+'! Bir oyun seç.');
+ $('logout').classList.remove('hidden');say('presence','● Bağlı');await setPresence();heartbeat=setInterval(()=>setPresence(currentGame),30000);
+ channel=supabase.channel('arena-live').on('postgres_changes',{event:'*',schema:'public',table:'presence'},()=>{refreshStats();loadLists()}).subscribe();
+ await refreshStats();await loadLists();
+}
+$('loginBtn').onclick=signIn;
+$('logout').onclick=async()=>{if(supabase&&user){clearInterval(heartbeat);await supabase.from('presence').delete().eq('user_id',user.id);await supabase.auth.signOut()}location.reload()};
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=async()=>{
+ if(!user){alert('Önce kullanıcı adınla giriş yap.');return}
+ const g=quiz[b.dataset.game];currentGame=g.title;await setPresence(currentGame);
+ $('gamePanel').classList.remove('hidden');say('gameTitle',g.title);say('feedback','');
+ $('gameBody').innerHTML=`<h3>${g.q}</h3><div class="choices">${g.a.map((a,i)=>`<button data-choice="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join('')}</div>`;
+ document.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=async()=>{document.querySelectorAll('[data-choice]').forEach(x=>x.disabled=true);const ok=+btn.dataset.choice===g.c;say('feedback',(ok?'✓ Doğru! +10 puan. ':'✕ Bu kez olmadı. ')+g.why);if(ok)await supabase.rpc('add_points',{points_to_add:10});await supabase.rpc('record_game_event',{game_name_input:g.title,was_correct:ok});await loadLists()});
+ $('gamePanel').scrollIntoView({behavior:'smooth'});
+});
+$('closeGame').onclick=async()=>{currentGame=null;await setPresence(null);$('gamePanel').classList.add('hidden')};
+$('adminOpen').onclick=async()=>{
+ if(!supabase){alert('Yönetici paneli için önce Supabase kurulumu gerekir.');return}
+ const {data:{user:u}}=await supabase.auth.getUser();if(!u){alert('Önce giriş yapmalısın.');return}
+ const {data:role,error}=await supabase.rpc('is_admin');
+ if(error||!role){alert('Bu panel yalnızca yetkili yönetici hesabına açıktır.');return}
+ $('admin').classList.remove('hidden');const {data}=await supabase.rpc('admin_dashboard');
+ if(data){say('aVisitors',data.total_visitors);say('aOnline',data.online_now);say('aPlaying',data.playing_now);say('aToday',data.today_visitors);$('adminRows').innerHTML=data.players.map(p=>`<tr><td>${esc(p.username)}</td><td>${p.is_online?'Çevrimiçi':'Çevrimdışı'}</td><td>${esc(p.current_game||'—')}</td><td>${new Date(p.last_seen).toLocaleString('tr-TR')}</td></tr>`).join('')}
+ $('admin').scrollIntoView({behavior:'smooth'});
+};
+$('adminClose').onclick=()=>$('admin').classList.add('hidden');
+if(supabase){supabase.auth.onAuthStateChange(()=>refreshStats());refreshStats();loadLists();setInterval(refreshStats,20000)}
+</script></body></html>
