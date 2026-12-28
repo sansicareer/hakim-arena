@@ -1,169 +1,365 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HAKİM ARENA</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #1d4ed8 0%, #0f172a 55%, #090d16 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      padding: 24px 16px 60px;
-    }
-    .container { max-width: 1050px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
-    }
-    .logo { font-weight: 800; letter-spacing: 1px; font-size: 15px; color: #93c5fd; }
-    .user-box { display: flex; gap: 8px; align-items: center; }
-    .user-box input {
-      background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #fff; padding: 7px 12px; border-radius: 999px; font-size: 13px; outline: none;
-    }
-    .btn {
-      background: #3b82f6; color: #fff; border: none; padding: 7px 16px;
-      border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
-    }
-    .btn:hover { background: #2563eb; }
-    .hero h1 { font-size: 36px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
-    .hero p { color: #cbd5e1; font-size: 14px; margin-bottom: 20px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAK?M ARENA - Futbol Zekânı Sahaya Çıkar</title>
+    <style>
+        :root {
+            --bg-main: #09121c;
+            --bg-card: #101d2c;
+            --bg-card-hover: #162638;
+            --border-color: #1e3148;
+            --accent-green: #22c55e;
+            --accent-green-hover: #16a34a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+        }
 
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px; margin-bottom: 28px;
-    }
-    .card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 16px; padding: 16px;
-      backdrop-filter: blur(8px);
-    }
-    .stat-val { font-size: 26px; font-weight: 800; color: #60a5fa; }
-    .stat-lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
-    .modes-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px; margin-bottom: 24px;
-    }
-    .mode-card {
-      cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 6px;
-    }
-    .mode-card:hover, .mode-card.active {
-      border-color: #60a5fa; background: rgba(30, 58, 138, 0.55); transform: translateY(-2px);
-    }
-    .mode-card h3 { font-size: 16px; color: #fff; }
-    .mode-card p { font-size: 12px; color: #cbd5e1; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
 
-    .game-area { margin-top: 10px; }
-    .game-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
-    }
-    .badge {
-      background: rgba(59, 130, 246, 0.2); border: 1px solid #60a5fa;
-      color: #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    }
-    .question-text { font-size: 18px; font-weight: 700; margin-bottom: 18px; line-height: 1.45; }
-    .options-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
-    }option-btn {
-      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #f1f5f9; padding: 14px 16px; border-radius: 12px; text-align: left;
-      font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.18s;
-    }
-    .option-btn:hover:not(:disabled) { border-color: #60a5fa; background: rgba(37, 99, 235, 0.25); }
-    .option-btn.correct { background: rgba(22, 163, 74, 0.35); border-color: #4ade80; color: #dcfce7; }
-    .option-btn.wrong { background: rgba(220, 38, 38, 0.35); border-color: #f87171; color: #fee2e2; }
+        .container {
+            width: 100%;
+            max-width: 960px;
+        }
 
-    .feedback { margin-top: 14px; font-size: 14px; font-weight: 600; min-height: 22px; }
-    .leaderboard { margin-top: 24px; }
-    .lb-row {
-      display: flex; justify-content: space-between; padding: 8px 0;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15); font-size: 13px;
-    }
-  </style>
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--accent-green);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        /* Hero Section */
+        .hero h1 {
+            font-size: 2.8rem;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 span {
+            color: var(--accent-green);
+            display: block;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .user-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .user-bar input {
+            flex: 1;
+            max-width: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .user-bar input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .btn {
+            background-color: var(--accent-green);
+            color: #052e16;
+            font-weight: 700;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-green-hover);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Games Section */
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: 0.2s;
+        }
+
+        .game-card:hover {
+            border-color: var(--accent-green);
+            background: var(--bg-card-hover);
+        }
+
+        .game-icon {
+            font-size: 2rem;
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .game-info h3 {
+            margin-bottom: 6px;
+        }
+
+        .game-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        /* Quiz Modal / Screen */
+        #quiz-screen {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-green);
+            background: var(--bg-card-hover);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Leaderboard */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .panel h3 {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .games-grid, .options-grid, .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
+
+<div class="container">
     <header>
-      <div class="logo">⚽ HAKİM ARENA</div>
-      <div class="user-box">
-        <input type="text" id="usernameInput" placeholder="Kullanıcı adın..." value="Oyuncu" />
-        <button class="btn" onclick="saveUser()">Kaydet</button>
-      </div>
+        <div class="logo">⚽ HAK?M ARENA</div>
+        <div class="status-badge"><span class="status-dot"></span> Sistem Aktif</div>
     </header>
 
-    <section class="hero">
-      <h1>Futbol zekânı<br>sahaya çıkar.</h1>
-      <p>Hoş geldin, <strong id="displayUser">Oyuncu</strong>! Modunu seç ve 10 soruluk seriyi tamamla.</p>
-    </section>
+    <!-- ANA EKRAN -->
+    <div id="home-screen">
+        <div class="hero">
+            <h1>Futbol zekânı <span>sahaya çıkar.</span></h1>
+            <p>Kullanıcı adınla katıl, arkadaşlarınla yarış ve liderlik tablosuna yüksel.</p>
+        </div>
 
-    <section class="stats-grid">
-      <div class="card"><div class="stat-val" id="statPlayed">0</div><div class="stat-lbl">Çözülen Soru</div></div>
-      <div class="card"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">Doğru Cevap</div></div>
-      <div class="card"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">En İyi Seri</div></div>
-      <div class="card"><div class="stat-val" id="statScore">0</div><div class="stat-lbl">Toplam Puan</div></div>
-    </section>
+        <div class="user-bar">
+            <input type="text" id="username-input" placeholder="Kullanıcı adın (Örn: 538)" value="538">
+            <button class="btn" onclick="saveUsername()">Oyuna gir →</button>
+        </div>
 
-    <h2 class="section-title">Oyun Modları (Her Modda 10 Soru)</h2>
-    <section class="modes-grid">
-      <div class="card mode-card active" id="mode-career" onclick="selectMode('career')">
-        <h3>🛫 Kariyer Yolculuğu</h3>
-        <p>Kulüp geçmişinden futbolcuyu bul.</p>
-      </div>
-      <div class="card mode-card" id="mode-stats" onclick="selectMode('stats')">
-        <h3>📊 Gizli İstatistikler</h3>
-        <p>Rekorlar ve sayılarla futbolu çöz.</p>
-      </div>
-      <div class="card mode-card" id="mode-whoami" onclick="selectMode('whoami')">
-        <h3>🕵️ Ben Kimim?</h3>
-        <p>İpuçlarını birleştirip efsaneyi tahmin et.</p>
-      </div>
-      <div class="card mode-card" id="mode-millionaire" onclick="selectMode('millionaire')">
-        <h3>🏆 Futbol Milyoneri</h3>
-        <p>Klasik futbol genel kültür soruları.</p>
-      </div>
-    </section><section class="card game-area">
-      <div class="game-header">
-        <span class="badge" id="modeBadge">Kariyer Yolculuğu</span>
-        <span class="badge" id="progressBadge">Soru: 1 / 10</span>
-      </div>
-      <div class="question-text" id="questionText">Soru yükleniyor...</div>
-      <div class="options-grid" id="optionsBox"></div>
-      <div class="feedback" id="feedbackText"></div>
-      <div style="margin-top:14px; display:flex; gap:10px;">
-        <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none;">Sonraki Soru ➔</button>
-        <button class="btn" id="restartBtn" onclick="restartMode()" style="display:none; background:#10b981;">Modu Tekrar Oyna</button>
-      </div>
-    </section>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-played">0</div>
+                <div class="stat-label">Oynanan oyun</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-score">0</div>
+                <div class="stat-label">Toplam puan</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">40</div>
+                <div class="stat-label">Hazır soru havuzu</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="active-user-display">538</div>
+                <div class="stat-label">Aktif oyuncu</div>
+            </div>
+        </div>
 
-    <section class="card leaderboard">
-      <h3 style="margin-bottom:10px; font-size:15px;">🏅 Liderlik Tablosu</h3>
-      <div id="lbList"></div>
-    </section>
-  </div>
+        <h2 class="section-title">Oyunlar</h2>
+        <div class="games-grid">
+            <div class="game-card">
+                <div class="game-icon">⏱️</div>
+                <div class="game-info">
+                    <h3>Kariyer Yolculuğu</h3>
+                    <p>Kulüp kariyerinden futbolcuyu tahmin et. (10 Soru)</p>
+                    <button class="btn" onclick="startQuiz('kariyer')">Oyna</button>
+                </div>
+            </div>
 
-  <script>
-    const quizData = {
-      career: [
-        { q: "Sporting CP → Manchester United → Real Madrid → Juventus → Al-Nassr kariyer yolu kime aittir?", options: ["Cristiano Ronaldo", "Nani", "Pepe", "Angel Di Maria"], answer: 0 },
-        { q: "Santos → Barcelona → Paris Saint-Germain → Al-Hilal kariyer yolu hangi yıldızındır?", options: ["Ronaldinho", "Neymar Jr.", "Philippe Coutinho", "Robinho"], answer: 1 },
-        { q: "Ajax → Juventus → Inter → Barcelona → AC Milan → PSG → Manchester United kariyerine sahip golcü kimdir?", options: ["Zlatan Ibrahimovic", "Luis Suarez", "Samuel Eto'o", "Patrick Kluivert"], answer: 0 },
-        { q: "Molde → RB Salzburg → Borussia Dortmund → Manchester City sıralaması hangi forvete aittir?", options: ["Alexander Sørloth", "Erling Haaland", "Julian Alvarez", "Karim Adeyemi"], answer: 1 },
-        { q: "Basel → Chelsea → Fiorentina → AS Roma → Liverpool kariyer çizgisi hangi futbolcuya aittir?", options: ["Mohamed Salah", "Sadio Mane", "Xherdan Shaqiri", "Roberto Firmino"], answer: 0 },
-        { q: "Genk → Chelsea → Werder Bremen → Wolfsburg → Manchester City kariyerine sahip orta saha kimdir?", options: ["Eden Hazard", "Kevin De Bruyne", "Youri Tielemans", "Thorgan Hazard"], answer: 1 },
-        { q: "Lech Poznan → Borussia Dortmund → Bayern Münih → Barcelona kariyeri hangi golcüye aittir?", options: ["Robert Lewandowski", "Arkadiusz Milik", "Krzysztof Piatek", "Mario Mandzukic"], answer: 0 },
-        { q: "Dinamo Zagreb → Tottenham → Real Madrid → AC Milan kariyer yolu hangi efsaneye aittir?", options: ["Mateo Kovacic", "Luka Modric", "Ivan Rakitic", "Marcelo Brozovic"], answer: 1 },
-        { q: "Bursaspor → Villarreal → Valencia → Başakşehir → Fenerbahçe kariyeri hangi oyuncuya aittir?", options: ["Cengiz Ünder", "Enes Ünal", "Volkan Şen", "Ozan Tufan"], answer: 1 },
-        { q: "Fenerbahçe → Napoli → Bayern Münih kariyer çizgisini izleyen savunmacı kimdir?", options: ["Merih Demiral", "Kim Min-jae", "Attila Szalai", "Çağlar Söyüncü"], answer: 1 }
-      ],stats: [
-        { q: "Bir takvim yılı içinde (2012) attığı 91 golle Guinness Rekorlar Kitabı'na giren futbolcu kimdir?", options: ["Cristiano Ronaldo", "Lionel Messi", "Gerd Müller", "Robert Lewandowski"], answer: 1 },
-        { q: "UEFA Şampiyonlar Ligi tarihinde 140 golle turnuvanın en golcü oyuncusu kimdir?", options: ["Lionel Messi", "Karim Benzema", "Cristiano Ronaldo", "Raul Gonzalez"], answer: 2 },
-        { q: "Süper Lig tarihinde 249 golle tüm zamanların en golcü futbolcusu kimdir?", options: ["Tanju Çolak", "Hakan Şükür", "Alex de Souza", "Burak Yılmaz"], answer: 1 },
-        { q: "FIFA Dünya Kupası finallerinde toplam 16 gol atarak turnuva tarihinin zirvesinde yer alan isim kimdir?", options: ["Ronaldo Nazario", "Miroslav Klose", "Pele", "Kylian Mbappe"], answer: 1 },
-        { q: "Dünya Kupası tarihinde attığı 13 golle tek bir turnuvada en fazla gol atan oyuncu kimdir?", options: ["Just Fontaine", "Gerd Müller", "Eusebio", "Sandor Kocsis"], answer: 0 },
-        { q: "Premier League tarihinde 260 golle ligin tüm zamanlardaki en golcü futbolcusu kimdir?", options: ["Harry Kane", "Wayne Rooney", "Alan Shearer", "Thierry Henry"], answer: 2 },
+            <div class="game-card">
+                <div class="game-icon">📊</div>
+                <div class="game-info">
+                    <h3>Gizli İstatistik</h3>
+                    <p>İpuçlarından ve rekorlardan futbolcuyu bul. (10 Soru)</p>
+                    <button class="btn" onclick="startQuiz('istatistik')">Oyna</button>
+                </div>
