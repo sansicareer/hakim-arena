@@ -56,7 +56,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // 1) Supabase projesi oluşturup Project URL ve anon key değerlerini aşağıya ekle.
 // 2) supabase/schema.sql dosyasını SQL Editor'de çalıştır.
 // 3) Yönetici hesabını Supabase Auth üzerinden oluştur ve profiles.role değerini admin yap.
-const SUPABASE_URL = 'SUPABASE_URL_BURAYA';
+const SUPABASE_URL = 'https://psceagilpxkvzhnjmnbh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_6l18YPYI0rd6nfoGzsiUMQ_HSmQCqyc';
 const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('BURAYA') && !SUPABASE_ANON_KEY.includes('BURAYA');
 const supabase = configured ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
