@@ -302,8 +302,8 @@ input:focus{border-color:var(--green)}
 </div>
 <script>
 // BURAYA KENDİ SUPABASE BİLGİLERİNİZİ YAPIŞTIRIN
-const SUPABASE_URL = "https://supabase.co";
-const SUPABASE_KEY = "sb_publishable_rsCjfwBu4AdSBp6fX3yQdw_yo4d8vHP";
+const SUPABASE_URL = "BURAYA_PROJECT_URL_YAPISTIRIN";
+const SUPABASE_KEY = "BURAYA_ANON_PUBLIC_KEY_YAPISTIRIN";
 
 const sb = (SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
@@ -361,100 +361,88 @@ new Array(
 
 let cIdx=0, qIdx=0, sc=0, tot=0, play=0, uName="";
 
+// Sayfa açıldığında önceki girişi hatırla
+window.onload = async function(){
+  const kayitliIsim = localStorage.getItem("hakim_arena_user");
+  if(kayitliIsim){
+    document.getElementById('usr').value = kayitliIsim;
+    await setU();
+  }
+  if(sb) await loadLiveBoard();
+};
+
 async function setU(){
-const v = document.getElementById('usr').value.trim();
-if(!v) return alert("Lütfen kullanıcı adınızı yazın!");
-uName = v;
-if(sb){
-const { data } = await sb.from('oyuncular').select('*').eq('kullanici_adi', uName).single();
-if(data){
-tot = data.toplam_puan;
-play = data.oynanan_oyun;
-await sb.from('oyuncular').update({ son_gorulme: new Date().toISOString() }).eq('kullanici_adi', uName);
-} else {
-await sb.from('oyuncular').insert({ kullanici_adi: uName, toplam_puan: 0, oynanan_oyun: 0 });
-}
-loadLiveBoard();
-} else {
-document.getElementById('st-onl').innerText = "1";
-document.getElementById('onl-list').innerHTML = "<span style='color:var(--green)'>● " + uName + " (Çevrimiçi)</span>";
-}
-document.getElementById('st-play').innerText = play;
-document.getElementById('st-pts').innerText = tot;
+  const v = document.getElementById('usr').value.trim();
+  if(!v) return alert("Lütfen kullanıcı adınızı yazın!");
+  uName = v;
+  localStorage.setItem("hakim_arena_user", uName);
+
+  if(sb){
+    // Kullanıcı veritabanında varsa eski puanını ve oyun sayısını getir (Hangi cihazdan girerse girsin devam eder)
+    const { data } = await sb.from('oyuncular').select('*').eq('kullanici_adi', uName).maybeSingle();
+    if(data){
+      tot = data.toplam_puan;
+      play = data.oynanan_oyun;
+      await sb.from('oyuncular').update({ son_gorulme: new Date().toISOString() }).eq('kullanici_adi', uName);
+    } else {
+      tot = 0;
+      play = 0;
+      await sb.from('oyuncular').insert({ kullanici_adi: uName, toplam_puan: 0, oynanan_oyun: 0 });
+    }
+    await loadLiveBoard();
+  } else {
+    document.getElementById('st-onl').innerText = "1";
+    document.getElementById('onl-list').innerHTML = "<span style='color:var(--green)'>● " + uName + " (Çevrimiçi)</span>";
+  }
+  document.getElementById('st-play').innerText = play;
+  document.getElementById('st-pts').innerText = tot;
 }
 
 async function loadLiveBoard(){
-if(!sb) return;
-const { data } = await sb.from('oyuncular').select('*').order('toplam_puan', { ascending: false }).limit(10);
-if(data && data.length > 0){
-document.getElementById('lb').innerHTML = data.map((r, i) =>
-`<div class="lb-row"><span>#${i+1} <b>${r.kullanici_adi}</b> (${r.oynanan_oyun} oyun)</span><span style="color:var(--green);font-weight:bold">${r.toplam_puan} Puan</span></div>`
-).join('');
+  if(!sb) return;
+  const { data } = await sb.from('oyuncular').select('*').order('toplam_puan', { ascending: false }).limit(15);
+  if(data && data.length > 0){
+    document.getElementById('lb').innerHTML = data.map((r, i) => {
+      // 1. sıradaki lider sabit tac ve özel vurgu ile kalıcı gösterilir
+      const rozet = i === 0 ? "👑 1. (LİDER)" : "#" + (i+1);
+      const stil = i === 0 ? "background:rgba(34,197,94,0.12);padding:8px;border-radius:6px;border:1px solid rgba(34,197,94,0.4);" : "";
+      return `<div class="lb-row" style="${stil}"><span><b>${rozet} ${r.kullanici_adi}</b> (${r.oynanan_oyun} oyun)</span><span style="color:var(--green);font-weight:bold">${r.toplam_puan} Puan</span></div>`;
+    }).join('');
 
-const besDkOnce = new Date(Date.now() - 5 * 60000).toISOString();
-const aktifler = data.filter(r => r.son_gorulme > besDkOnce);
-document.getElementById('st-onl').innerText = aktifler.length;
-document.getElementById('onl-list').innerHTML = aktifler.length > 0
-? aktifler.map(r => `<div style="color:var(--green);margin-bottom:4px">● ${r.kullanici_adi}</div>`).join('')
-: "Şu an çevrimiçi oyuncu yok.";
-}
+    const besDkOnce = new Date(Date.now() - 5 * 60000).toISOString();
+    const aktifler = data.filter(r => r.son_gorulme > besDkOnce);
+    document.getElementById('st-onl').innerText = aktifler.length;
+    document.getElementById('onl-list').innerHTML = aktifler.length > 0
+      ? aktifler.map(r => `<div style="color:var(--green);margin-bottom:4px">● ${r.kullanici_adi}</div>`).join('')
+      : "Şu an çevrimiçi oyuncu yok.";
+  }
 }
 
-function go(c){
-const v = document.getElementById('usr').value.trim();
-if(!uName && !v) return alert("Oyuna başlamak için önce kullanıcı adınızı girin!");
-if(!uName) setU();
-cIdx=c; qIdx=0; sc=0;
-document.getElementById('home').style.display='none';
-document.getElementById('quiz').style.display='block';
-document.getElementById('qt').innerText=TITLES.at(c);
-show();
+async function go(c){
+  const v = document.getElementById('usr').value.trim();
+  if(!uName && !v) return alert("Oyuna başlamak için önce kullanıcı adınızı girin!");
+  if(!uName || uName !== v) await setU();
+  cIdx=c; qIdx=0; sc=0;
+  document.getElementById('home').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  document.getElementById('qt').innerText=TITLES.at(c);
+  show();
 }
 
 function show(){
-const raw = DATA.at(cIdx).at(qIdx).split('|');
-document.getElementById('qp').innerText = (qIdx+1) + '/10';
-document.getElementById('qs').innerText = sc;
-document.getElementById('qtxt').innerText = raw.at(0);
-document.getElementById('msg').innerText = '';
-const box = document.getElementById('opts'); box.innerHTML = '';
-for(let i=1; i<=4; i++){
-const b = document.createElement('button'); b.className='opt';
-b.innerText = String.fromCharCode(64+i) + ') ' + raw.at(i);
-b.onclick = () => chk(i-1, Number(raw.at(5)), b);
-box.appendChild(b);
-}
+  const raw = DATA.at(cIdx).at(qIdx).split('|');
+  document.getElementById('qp').innerText = (qIdx+1) + '/10';
+  document.getElementById('qs').innerText = sc;
+  document.getElementById('qtxt').innerText = raw.at(0);
+  document.getElementById('msg').innerText = '';
+  const box = document.getElementById('opts'); box.innerHTML = '';
+  for(let i=1; i<=4; i++){
+    const b = document.createElement('button'); b.className='opt';
+    b.innerText = String.fromCharCode(64+i) + ') ' + raw.at(i);
+    b.onclick = () => chk(i-1, Number(raw.at(5)), b);
+    box.appendChild(b);
+  }
 }
 
 function chk(sel, ans, btn){
-const msg = document.getElementById('msg');
-const bs = document.querySelectorAll('.opt');
-bs.forEach(b => b.disabled = true);
-
-if(sel === ans){
-btn.classList.add('ok');
-sc += 10;
-msg.style.color = 'var(--green)';
-msg.innerText = '✔ Doğru cevap! (+10 Puan)';
-} else {
-btn.classList.add('no');
-bs.item(ans).classList.add('ok');
-sc -= 10;
-msg.style.color = 'var(--red)';
-msg.innerText = '✖ Yanlış cevap! (-10 Puan)';
-}
-document.getElementById('qs').innerText = sc;
-
-setTimeout(async () => {
-qIdx++;
-if(qIdx < 10) show();
-else {
-play++; tot += sc;
-document.getElementById('st-play').innerText = play;
-document.getElementById('st-pts').innerText = tot;
-if(sb && uName){
-await sb.from('oyuncular').update({ toplam_puan: tot, oynanan_oyun: play, son_gorulme: new Date().toISOString() }).eq('kullanici_adi', uName);
-await loadLiveBoard();
-} else {
-document.getElementById('lb').innerHTML = `<div class="lb-row"><span>#1 <b>${uName}</b></span><span style="color:var(--green)">${tot} Puan</span></div>`;
-}
+  const msg = document.getElementById('msg');
