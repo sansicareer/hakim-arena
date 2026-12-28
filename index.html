@@ -95,7 +95,7 @@ async function signIn(){
  if(error){alert('Giriş yapılamadı: '+error.message);return}
  user=data.user;
  const {data:p,error:pe}=await supabase.rpc('claim_username',{wanted_username:username});
- if(pe){await supabase.auth.signOut();user=null;alert('Bu kullanıcı adı alınmış olabilir. Başka bir ad dene.');return}
+ if(pe){await supabase.auth.signOut();user=null;alert('Hata: '+pe.message);return}
  profile=p; $('login').classList.add('hidden');$('welcome').classList.remove('hidden');say('welcome','Hoş geldin, '+profile.username+'! Bir oyun seç.');
  $('logout').classList.remove('hidden');say('presence','● Bağlı');await setPresence();heartbeat=setInterval(()=>setPresence(currentGame),30000);
  channel=supabase.channel('arena-live').on('postgres_changes',{event:'*',schema:'public',table:'presence'},()=>{refreshStats();loadLists()}).subscribe();
