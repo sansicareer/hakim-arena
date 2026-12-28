@@ -50,7 +50,7 @@ input:focus{border-color:var(--green)}
 <div class="stats">
 <div class="stat-card"><div class="stat-val" id="st-play">0</div><div class="stat-lbl">Oynanan oyun</div></div>
 <div class="stat-card"><div class="stat-val" id="st-pts">0</div><div class="stat-lbl">Toplam puan</div></div>
-<div class="stat-card"><div class="stat-val">40</div><div class="stat-lbl">Hazır soru havuzu</div></div>
+<div class="stat-card"><div class="stat-val">40</div><div class="stat-lbl">Hazır soru</div></div>
 <div class="stat-card"><div class="stat-val" id="st-onl">0</div><div class="stat-lbl">Aktif oyuncu</div></div>
 </div>
 
@@ -76,9 +76,9 @@ input:focus{border-color:var(--green)}
 </div>
 <h3 id="qtxt" style="line-height:1.5;font-size:19px"></h3>
 <div class="opts" id="opts"></div>
+<p id="msg" style="margin-top:15px;font-weight:bold;min-height:22px"></p>
 </div>
 </div>
-
 <script>
 const TITLES = new Array("Kariyer Yolculuğu", "Gizli İstatistik", "Futbol Milyoneri", "Ben Kimim?");
 const DATA = new Array(
@@ -120,7 +120,6 @@ new Array(
 ),
 new Array(
 "'Süper Mario' lakabıyla tanınırım. Adana Demirspor'da oynadım. 'Why Always Me?' tişörtümle ünlüyüm.|Mario Gómez|Mario Mandžukić|Mario Balotelli|Mario Götze|2",
-Kodu dikkatli kullanın.
 "'Profesör' lakabım var. Fenerbahçe ve Beşiktaş'ta oynadım. Süper Lig şampiyonu teknik direktörüm.|Sergen Yalçın|Rıza Çalımbay|Tümer Metin|Yusuf Şimşek|0",
 "'Ordinaryüs' ve 'Kral' lakaplarıyla anılırım. Fenerbahçe efsanesiyim ve Kadıköy'de heykelim var.|Can Bartu|Lefter Küçükandonyadis|Metin Oktay|Cemil Turan|1",
 "1998 Dünya Kupası finalinde iki kafa golü attım. 2006 finalinde Materazzi'ye kafa atıp kırmızı kart gördüm.|Thierry Henry|Zinedine Zidane|Patrick Vieira|Laurent Blanc|1",
@@ -132,34 +131,35 @@ Kodu dikkatli kullanın.
 "Fildişi Sahilliyim. Chelsea efsanesiyim. Galatasaray'da oynadım ve Real Madrid'e topuk golü attım.|Salomon Kalou|Didier Drogba|Gervinho|Wilfried Bony|1"
 )
 );
+
 let cIdx=0, qIdx=0, sc=0, tot=0, play=0, uName="";
+
 function setU(){
 const v = document.getElementById('usr').value.trim();
-if(!v) return alert("Lütfen bir kullanıcı adı girin.");
+if(!v) return alert("Lütfen kullanıcı adınızı yazın!");
 uName = v;
 document.getElementById('st-onl').innerText = "1";
 document.getElementById('onl-list').style.color = "var(--green)";
 document.getElementById('onl-list').innerText = "● " + uName + " (Çevrimiçi)";
 }
+
 function go(c){
-if(!uName){
 const v = document.getElementById('usr').value.trim();
-uName = v ? v : "Misafir";
-document.getElementById('st-onl').innerText = "1";
-document.getElementById('onl-list').style.color = "var(--green)";
-document.getElementById('onl-list').innerText = "● " + uName + " (Çevrimiçi)";
-}
+if(!uName && !v) return alert("Oyuna başlamak için önce kullanıcı adınızı girin!");
+if(!uName) setU();
 cIdx=c; qIdx=0; sc=0;
 document.getElementById('home').style.display='none';
 document.getElementById('quiz').style.display='block';
 document.getElementById('qt').innerText=TITLES.at(c);
 show();
 }
+
 function show(){
 const raw = DATA.at(cIdx).at(qIdx).split('|');
 document.getElementById('qp').innerText = (qIdx+1) + '/10';
 document.getElementById('qs').innerText = sc;
 document.getElementById('qtxt').innerText = raw.at(0);
+document.getElementById('msg').innerText = '';
 const box = document.getElementById('opts'); box.innerHTML = '';
 for(let i=1; i<=4; i++){
 const b = document.createElement('button'); b.className='opt';
@@ -168,11 +168,27 @@ b.onclick = () => chk(i-1, Number(raw.at(5)), b);
 box.appendChild(b);
 }
 }
+
 function chk(sel, ans, btn){
+const msg = document.getElementById('msg');
 const bs = document.querySelectorAll('.opt');
 bs.forEach(b => b.disabled = true);
-if(sel === ans){ btn.classList.add('ok'); sc += 10; document.getElementById('qs').innerText = sc; }
-else { btn.classList.add('no'); bs.item(ans).classList.add('ok'); }
+
+if(sel === ans){
+btn.classList.add('ok');
+sc += 10;
+msg.style.color = 'var(--green)';
+msg.innerText = '✔ Doğru cevap! (+10 Puan)';
+} else {
+btn.classList.add('no');
+bs.item(ans).classList.add('ok');
+sc -= 10;
+msg.style.color = 'var(--red)';
+msg.innerText = '✖ Yanlış cevap! (-10 Puan)';
+}
+
+document.getElementById('qs').innerText = sc;
+
 setTimeout(() => {
 qIdx++;
 if(qIdx < 10) show();
@@ -180,11 +196,15 @@ else {
 play++; tot += sc;
 document.getElementById('st-play').innerText = play;
 document.getElementById('st-pts').innerText = tot;
-document.getElementById('lb').style.color = "#fff";
-document.getElementById('lb').innerHTML = "#1 " + uName + " — " + tot + " Puan";
-alert('Oyun Bitti! Bu turda kazandığınız puan: ' + sc);
+document.getElementById('lb').style.color = '#fff';
+document.getElementById('lb').innerHTML = '#1 <b>' + uName + '</b> — ' + tot + ' Puan';
+alert('Oyun Bitti! Bu turdaki net puanınız: ' + sc);
 back();
 }
-}, 850);
+}, 1000);
 }
+
 function back(){ document.getElementById('quiz').style.display='none'; document.getElementById('home').style.display='block'; }
+</script>
+</body>
+</html>
