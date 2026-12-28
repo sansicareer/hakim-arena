@@ -3,221 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HAK?M ARENA</title>
-<style>
-:root{--bg:#09121c;--card:#101d2c;--hover:#162638;--border:#1e3148;--green:#22c55e;--text:#f8fafc;--muted:#94a3b8;--red:#ef4444}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:var(--text);padding:20px;display:flex;justify-content:center}
-.wrap{width:100%;max-width:920px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.badge{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green);padding:5px 12px;border-radius:20px;font-size:13px}
-h1{font-size:38px;line-height:1.1;margin-bottom:8px} h1 span{color:var(--green);display:block}
-.sub{color:var(--muted);margin-bottom:20px;font-size:15px}
-.bar{display:flex;gap:10px;margin-bottom:25px}
-input{background:var(--card);border:1px solid var(--border);color:#fff;padding:12px 15px;border-radius:8px;width:260px;outline:none}
-input:focus{border-color:var(--green)}
-.btn{background:var(--green);color:#052e16;font-weight:700;border:none;padding:10px 20px;border-radius:8px;cursor:pointer}
-.btn:hover{filter:brightness(1.1)}
-.btn-out{background:transparent;border:1px solid var(--border);color:#fff;padding:7px 14px;border-radius:6px;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
-.stat-card,.card{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:12px}
-.stat-val{font-size:22px;font-weight:700;margin-bottom:4px}
-.stat-lbl{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:25px}
-.game-card{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:12px;display:flex;gap:14px;align-items:flex-start}
-.game-card:hover{border-color:var(--green);background:var(--hover)}
-.icon{font-size:24px;background:rgba(255,255,255,.05);padding:12px;border-radius:10px}
-.game-card h3{margin-bottom:5px;font-size:17px}
-.game-card p{color:var(--muted);font-size:13px;margin-bottom:12px}
-#quiz{display:none}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.opt{background:var(--bg);border:1px solid var(--border);color:#fff;padding:14px;border-radius:8px;text-align:left;cursor:pointer;font-size:15px}
-.opt:hover:not(:disabled){border-color:var(--green)}
-.ok{background:rgba(34,197,94,.25)!important;border-color:var(--green)!important;color:var(--green)!important}
-.no{background:rgba(239,68,68,.25)!important;border-color:var(--red)!important;color:var(--red)!important}
-@media(max-width:768px){.stats,.grid,.opts{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header><b>⚽ HAK?M ARENA</b><span class="badge">● Sistem Aktif</span></header>
-
-<div id="home">
-<h1>Futbol zekânı <span>sahaya çıkar.</span></h1>
-<p class="sub">Kullanıcı adınla katıl, arkadaşlarınla yarış ve liderlik tablosuna yüksel.</p>
-<div class="bar"><input id="usr" placeholder="Kullanıcı adını yaz..."><button class="btn" onclick="setU()">Oyuna gir →</button></div>
-
-<div class="stats">
-<div class="stat-card"><div class="stat-val" id="st-play">0</div><div class="stat-lbl">Oynanan oyun</div></div>
-<div class="stat-card"><div class="stat-val" id="st-pts">0</div><div class="stat-lbl">Toplam puan</div></div>
-<div class="stat-card"><div class="stat-val">40</div><div class="stat-lbl">Hazır soru</div></div>
-<div class="stat-card"><div class="stat-val" id="st-onl">0</div><div class="stat-lbl">Aktif oyuncu</div></div>
-</div>
-
-<h2 style="margin-bottom:14px;font-size:19px">Oyunlar</h2>
-<div class="grid">
-<div class="game-card"><div class="icon">⏱️</div><div><h3>Kariyer Yolculuğu</h3><p>Kulüp kariyerinden futbolcuyu tahmin et. (10 Soru)</p><button class="btn" onclick="go(0)">Oyna</button></div></div>
-<div class="game-card"><div class="icon">📊</div><div><h3>Gizli İstatistik</h3><p>İpuçlarından ve rekorlardan futbolcuyu bul. (10 Soru)</p><button class="btn" onclick="go(1)">Oyna</button></div></div>
-<div class="game-card"><div class="icon">🏆</div><div><h3>Futbol Milyoneri</h3><p>Genel futbol ve tarih sorularını cevapla. (10 Soru)</p><button class="btn" onclick="go(2)">Oyna</button></div></div>
-<div class="game-card"><div class="icon">🕵️</div><div><h3>Ben Kimim?</h3><p>Biyografik ipuçlarından gizli futbolcuyu bul. (10 Soru)</p><button class="btn" onclick="go(3)">Oyna</button></div></div>
-</div>
-
-<div class="grid">
-<div class="card"><h3 style="margin-bottom:8px">🏆 Liderlik tablosu</h3><p id="lb" style="color:var(--muted);font-size:14px">Henüz puan yok.</p></div>
-<div class="card"><h3 style="margin-bottom:8px">🟢 Çevrimiçi oyuncular</h3><p id="onl-list" style="color:var(--muted);font-size:14px">Şu an aktif oyuncu yok.</p></div>
-</div>
-</div>
-
-<div id="quiz" class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:12px">
-<b id="qt" style="color:var(--green);font-size:18px">Kategori</b>
-<span>Soru: <b id="qp">1/10</b> | Puan: <b id="qs" style="color:var(--green)">0</b></span>
-<button class="btn-out" onclick="back()">Çıkış</button>
-</div>
-<h3 id="qtxt" style="line-height:1.5;font-size:19px"></h3>
-<div class="opts" id="opts"></div>
-<p id="msg" style="margin-top:15px;font-weight:bold;min-height:22px"></p>
-</div>
-</div><script>
-const TITLES = new Array("Kariyer Yolculuğu", "Gizli İstatistik", "Futbol Milyoneri", "Ben Kimim?");
-const DATA = new Array(
-new Array(
-"Santos ➔ Barcelona ➔ PSG ➔ Al-Hilal kariyerli yıldız kimdir?|Neymar Jr.|Ronaldinho|Dani Alves|Coutinho|0",
-"Sporting ➔ Man. Utd ➔ Real Madrid ➔ Juventus ➔ Man. Utd ➔ Al-Nassr kime aittir?|Nani|Cristiano Ronaldo|Bruno Fernandes|Pepe|1",
-"Gençlerbirliği ➔ Fenerbahçe ➔ Real Madrid basamaklarını tırmanan Türk yıldız kimdir?|Emre Belözoğlu|Arda Turan|Arda Güler|Tuncay Şanlı|2",
-"Ajax ➔ Juventus ➔ Inter ➔ Barcelona ➔ Milan ➔ PSG ➔ Man. Utd kariyeri kime aittir?|Zlatan Ibrahimović|Maxwell|Patrick Kluivert|Edgar Davids|0",
-"Molde ➔ RB Salzburg ➔ Dortmund ➔ Manchester City kulüplerinde oynayan golcü kimdir?|Alexander Sørloth|Erling Haaland|Joshua King|Martin Ødegaard|1",
-"Bursaspor ➔ Valencia ➔ Villarreal ➔ Getafe ➔ Bournemouth yolunu izleyen santrfor kimdir?|Cenk Tosun|Burak Yılmaz|Enes Ünal|Halil Dervişoğlu|2",
-"Dinamo Zagreb ➔ Tottenham ➔ Real Madrid kariyerine sahip Hırvat orta saha kimdir?|Mateo Kovačić|Ivan Rakitić|Luka Modrić|Marcelo Brozović|2",
-"Basel ➔ Chelsea ➔ Fiorentina ➔ Roma ➔ Liverpool kulüplerinde oynayan Mısırlı yıldız kimdir?|Mohamed Elneny|Mohamed Salah|Mido|Trézéguet|1",
-"Le Havre ➔ Manchester United ➔ Juventus ➔ Manchester United ➔ Juventus kariyeri kime aittir?|Paul Pogba|Adrien Rabiot|Blaise Matuidi|Patrice Evra|0",
-"Antalyaspor ➔ Fenerbahçe ➔ Barcelona ➔ Fenerbahçe ➔ Beşiktaş kariyerli kaleci kimdir?|Volkan Demirel|Rüştü Reçber|Tolga Zengin|Engin İpekoğlu|1"
-),
-new Array(
-"2012 yılında attığı 91 golle Guinness Rekorlar Kitabı'na giren futbolcu kimdir?|Sergio Agüero|Gonzalo Higuaín|Lionel Messi|Carlos Tevez|2",
-"UEFA Şampiyonlar Ligi tarihinde 140 golle tüm zamanların en golcü oyuncusu kimdir?|Lionel Messi|Robert Lewandowski|Karim Benzema|Cristiano Ronaldo|3",
-"Süper Lig tarihinde 249 golle tüm zamanların en çok gol atan futbolcusu kimdir?|Tanju Çolak|Hakan Şükür|Alex de Souza|Burak Yılmaz|1",
-"2002 Dünya Kupası'nda maçın 11. saniyesinde gol atarak rekor kıran futbolcu kimdir?|İlhan Mansız|Hasan Şaş|Hakan Şükür|Ümit Davala|2",
-"Dünya Kupası tarihinin 16 golle en golcü futbolcusu olan Alman santrfor kimdir?|Gerd Müller|Miroslav Klose|Thomas Müller|Lukas Podolski|1",
-"Bundesliga'da oyuna sonradan girip 9 dakikada 5 gol atarak rekor kıran golcü kimdir?|Erling Haaland|Aubameyang|Robert Lewandowski|Mario Gómez|2",
-"Premier League'de 38 maçlık sezonda 36 gol atarak gol rekoru kıran futbolcu kimdir?|Mohamed Salah|Alan Shearer|Thierry Henry|Erling Haaland|3",
-"Kariyerinde 3 kez FIFA Dünya Kupası kazanan tarihteki tek futbolcu kimdir?|Pelé|Diego Maradona|Cafu|Ronaldo Nazário|0",
-"Şampiyonlar Ligi tarihinde bir sezonda 17 gol atarak tek sezon rekorunu kıran kimdir?|Karim Benzema|Cristiano Ronaldo|Lionel Messi|Robert Lewandowski|1",
-"1958 Dünya Kupası'nda 13 golle tek turnuvada en çok gol atan oyuncu rekoru kime aittir?|Just Fontaine|Gerd Müller|Eusébio|Sándor Kocsis|0"
-),
-new Array(
-"İlk FIFA Dünya Kupası hangi yılda ve hangi ülkede düzenlenmiştir?|1930 - Uruguay|1934 - İtalya|1928 - Brezilya|1938 - Fransa|0",
-"UEFA Şampiyonlar Ligi kupasını en çok kazanan kulüp hangisidir?|Milan|Bayern Münih|Real Madrid|Liverpool|2",
-"Türkiye A Milli Futbol Takımı'nın Dünya Kupası tarihindeki en iyi derecesi nedir?|Çeyrek Final|Dünya Üçüncülüğü (2002)|Dünya İkinciliği|Yarı Final|1",
-"UEFA Kupası'nı kazanan ilk ve tek Türk takımı hangisidir?|Fenerbahçe|Beşiktaş|Galatasaray|Trabzonspor|2",
-"'El Clasico' derbisi hangi iki İspanyol kulübü arasında oynanır?|Real Madrid - Atlético|Real Madrid - Barcelona|Barcelona - Sevilla|Valencia - Barcelona|1",
-"1986 Dünya Kupası'nda 'Tanrının Eli' olarak bilinen golü hangi futbolcu atmıştır?|Pelé|Jorge Valdano|Diego Maradona|Gary Lineker|2",
-"Ballon d'Or (Altın Top) ödülünü tarihte en çok (8 kez) kazanan futbolcu kimdir?|Cristiano Ronaldo|Lionel Messi|Michel Platini|Johan Cruyff|1",
-"Bir futbol maçında taç atışından doğrudan rakip kaleye giren top gol sayılır mı?|Evet, gol sayılır|Hayır, aut/köşe vuruşu olur|Tekrar atış yapılır|Endirekt serbest vuruş|1",
-"2026 FIFA Dünya Kupası hangi üç ülkenin ortak ev sahipliğinde düzenlenecektir?|ABD, Kanada, Meksika|İspanya, Portekiz, Fas|Almanya, Fransa, İtalya|Brezilya, Arjantin, Şili|0",
-"Bir takımda sahada en az kaç oyuncu bulunmalıdır ki maç tatil edilmesin?|8|7|9|6|1"
-),
-new Array(
-"'Süper Mario' lakabıyla tanınırım. Adana Demirspor'da oynadım. 'Why Always Me?' tişörtümle ünlüyüm.|Mario Gómez|Mario Mandžukić|Mario Balotelli|Mario Götze|2",
-"'Profesör' lakabım var. Fenerbahçe ve Beşiktaş'ta oynadım. Süper Lig şampiyonu teknik direktörüm.|Sergen Yalçın|Rıza Çalımbay|Tümer Metin|Yusuf Şimşek|0",
-"'Ordinaryüs' ve 'Kral' lakaplarıyla anılırım. Fenerbahçe efsanesiyim ve Kadıköy'de heykelim var.|Can Bartu|Lefter Küçükandonyadis|Metin Oktay|Cemil Turan|1",
-"1998 Dünya Kupası finalinde iki kafa golü attım. 2006 finalinde Materazzi'ye kafa atıp kırmızı kart gördüm.|Thierry Henry|Zinedine Zidane|Patrick Vieira|Laurent Blanc|1",
-"'İmparator' lakabım var. Galatasaray ve A Milli Takım ile büyük başarılara imza attım.|Şenol Güneş|Mustafa Denizli|Fatih Terim|Ersun Yanal|2",
-"Arjantinliyim. Napoli ve Barcelona formaları giydim. Tarihin en iyi dripling yapan oyuncularındanım.|Juan Román Riquelme|Diego Maradona|Gabriel Batistuta|Mario Kempes|1",
-"Portekizliyim. 'Trivela' vuruşlarıyla tanınırım. Beşiktaş taraftarının sevgilisiyim, Porto ve Inter'de oynadım.|Nani|Simão Sabrosa|Ricardo Quaresma|Deco|2",
-"Alman kaleciyim. 'Libero kaleci' tarzını modern futbolda en iyi uygulayan Bayern Münih efsanesiyim.|Oliver Kahn|Manuel Neuer|Ter Stegen|Jens Lehmann|1",
-"Brezilyalı sol bekim. Real Madrid ve Fenerbahçe formaları giydim. Sert frikiklerimle ünlüyüm.|Marcelo|Roberto Carlos|Cafu|Maicon|1",
-"Fildişi Sahilliyim. Chelsea efsanesiyim. Galatasaray'da oynadım ve Real Madrid'e topuk golü attım.|Salomon Kalou|Didier Drogba|Gervinho|Wilfried Bony|1"
-)
-);
-
-let cIdx=0, qIdx=0, sc=0, tot=0, play=0, uName="";
-
-function setU(){
-const v = document.getElementById('usr').value.trim();
-if(!v) return alert("Lütfen kullanıcı adınızı yazın!");
-uName = v;
-document.getElementById('st-onl').innerText = "1";
-document.getElementById('onl-list').style.color = "var(--green)";
-document.getElementById('onl-list').innerText = "● " + uName + " (Çevrimiçi)";
-}
-
-function go(c){
-const v = document.getElementById('usr').value.trim();
-if(!uName && !v) return alert("Oyuna başlamak için önce kullanıcı adınızı girin!");
-if(!uName) setU();
-cIdx=c; qIdx=0; sc=0;
-document.getElementById('home').style.display='none';
-document.getElementById('quiz').style.display='block';
-document.getElementById('qt').innerText=TITLES.at(c);
-show();
-}
-
-function show(){
-const raw = DATA.at(cIdx).at(qIdx).split('|');
-document.getElementById('qp').innerText = (qIdx+1) + '/10';
-document.getElementById('qs').innerText = sc;
-document.getElementById('qtxt').innerText = raw.at(0);
-document.getElementById('msg').innerText = '';
-const box = document.getElementById('opts'); box.innerHTML = '';
-for(let i=1; i<=4; i++){
-const b = document.createElement('button'); b.className='opt';
-b.innerText = String.fromCharCode(64+i) + ') ' + raw.at(i);
-b.onclick = () => chk(i-1, Number(raw.at(5)), b);
-box.appendChild(b);
-}
-}
-
-function chk(sel, ans, btn){
-const msg = document.getElementById('msg');
-const bs = document.querySelectorAll('.opt');
-bs.forEach(b => b.disabled = true);
-
-if(sel === ans){
-btn.classList.add('ok');
-sc += 10;
-msg.style.color = 'var(--green)';
-msg.innerText = '✔ Doğru cevap! (+10 Puan)';
-} else {
-btn.classList.add('no');
-bs.item(ans).classList.add('ok');
-sc -= 10;
-msg.style.color = 'var(--red)';
-msg.innerText = '✖ Yanlış cevap! (-10 Puan)';
-}
-
-document.getElementById('qs').innerText = sc;
-
-setTimeout(() => {
-qIdx++;
-if(qIdx < 10) show();
-else {
-play++; tot += sc;
-document.getElementById('st-play').innerText = play;
-document.getElementById('st-pts').innerText = tot;
-document.getElementById('lb').style.color = '#fff';
-document.getElementById('lb').innerHTML = '#1 <b>' + uName + '</b> — ' + tot + ' Puan';
-alert('Oyun Bitti! Bu turdaki net puanınız: ' + sc);
-back();
-}
-}, 1000);
-}
-
-function back(){ document.getElementById('quiz').style.display='none'; document.getElementById('home').style.display='block'; }
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HAK?M ARENA - Çok Oyunculu</title>
 <script src="https://jsdelivr.net"></script>
 <style>
 :root{--bg:#09121c;--card:#101d2c;--hover:#162638;--border:#1e3148;--green:#22c55e;--text:#f8fafc;--muted:#94a3b8;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
-body{background:var(--bg);color:var(--text);padding:20px;display:flex;justify-content:center}
+body{background:var(--bg);color:var(--text);padding:20px;display:flex;justify-content:center;min-height:100vh}
 .wrap{width:100%;max-width:920px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
 .badge{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green);padding:5px 12px;border-radius:20px;font-size:13px}
@@ -251,7 +42,7 @@ input:focus{border-color:var(--green)}
 </head>
 <body>
 <div class="wrap">
-<header><b>⚽ HAK?M ARENA</b><span class="badge" id="conn-status">● Canlı Sunucu Aktif</span></header>
+<header><b>⚽ HAK?M ARENA</b><span class="badge">● Canlı Sunucu Aktif</span></header>
 
 <div id="home">
 <h1>Futbol zekânı <span>sahaya çıkar.</span></h1>
@@ -301,11 +92,10 @@ input:focus{border-color:var(--green)}
 </div>
 </div>
 <script>
-// BURAYA KENDİ SUPABASE BİLGİLERİNİZİ YAPIŞTIRIN
-const SUPABASE_URL = "BURAYA_PROJECT_URL_YAPISTIRIN";
-const SUPABASE_KEY = "BURAYA_ANON_PUBLIC_KEY_YAPISTIRIN";
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "sb_publishable_rsCjfwBu4AdSBp6fX3yQdw_yo4d8vHP";
 
-const sb = (SUPABASE_URL.startsWith("http")) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const sb = (SUPABASE_URL.startsWith("http") && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const TITLES = new Array("Kariyer Yolculuğu", "Gizli İstatistik", "Futbol Milyoneri", "Ben Kimim?");
 const DATA = new Array(
@@ -361,7 +151,6 @@ new Array(
 
 let cIdx=0, qIdx=0, sc=0, tot=0, play=0, uName="";
 
-// Sayfa açıldığında önceki girişi hatırla
 window.onload = async function(){
   const kayitliIsim = localStorage.getItem("hakim_arena_user");
   if(kayitliIsim){
@@ -376,17 +165,13 @@ async function setU(){
   if(!v) return alert("Lütfen kullanıcı adınızı yazın!");
   uName = v;
   localStorage.setItem("hakim_arena_user", uName);
-
   if(sb){
-    // Kullanıcı veritabanında varsa eski puanını ve oyun sayısını getir (Hangi cihazdan girerse girsin devam eder)
     const { data } = await sb.from('oyuncular').select('*').eq('kullanici_adi', uName).maybeSingle();
     if(data){
-      tot = data.toplam_puan;
-      play = data.oynanan_oyun;
+      tot = data.toplam_puan; play = data.oynanan_oyun;
       await sb.from('oyuncular').update({ son_gorulme: new Date().toISOString() }).eq('kullanici_adi', uName);
     } else {
-      tot = 0;
-      play = 0;
+      tot = 0; play = 0;
       await sb.from('oyuncular').insert({ kullanici_adi: uName, toplam_puan: 0, oynanan_oyun: 0 });
     }
     await loadLiveBoard();
@@ -403,12 +188,10 @@ async function loadLiveBoard(){
   const { data } = await sb.from('oyuncular').select('*').order('toplam_puan', { ascending: false }).limit(15);
   if(data && data.length > 0){
     document.getElementById('lb').innerHTML = data.map((r, i) => {
-      // 1. sıradaki lider sabit tac ve özel vurgu ile kalıcı gösterilir
       const rozet = i === 0 ? "👑 1. (LİDER)" : "#" + (i+1);
       const stil = i === 0 ? "background:rgba(34,197,94,0.12);padding:8px;border-radius:6px;border:1px solid rgba(34,197,94,0.4);" : "";
       return `<div class="lb-row" style="${stil}"><span><b>${rozet} ${r.kullanici_adi}</b> (${r.oynanan_oyun} oyun)</span><span style="color:var(--green);font-weight:bold">${r.toplam_puan} Puan</span></div>`;
     }).join('');
-
     const besDkOnce = new Date(Date.now() - 5 * 60000).toISOString();
     const aktifler = data.filter(r => r.son_gorulme > besDkOnce);
     document.getElementById('st-onl').innerText = aktifler.length;
@@ -446,3 +229,10 @@ function show(){
 
 function chk(sel, ans, btn){
   const msg = document.getElementById('msg');
+  const bs = document.querySelectorAll('.opt');
+  bs.forEach(b => b.disabled = true);
+  if(sel === ans){
+    btn.classList.add('ok'); sc += 10;
+    msg.style.color = 'var(--green)'; msg.innerText = '✔ Doğru cevap! (+10 Puan)';
+  } else {
+    btn.classList.add('no'); bs.item(ans).classList.add('ok'); sc -= 10;
